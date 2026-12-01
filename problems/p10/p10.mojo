@@ -46,8 +46,13 @@ def shared_memory_race[
         row_major[1]()
     )
 
-    if row < size and col < size:
-        shared_sum[0] += rebind[Scalar[dtype]](a[row, col])
+
+    if row == 0 and col == 0:
+        var local_sum = Scalar[dtype](0)
+        for rx in range(size):
+            for cx in range(size):
+                local_sum +=  rebind[Scalar[dtype]](a[rx, cx])
+        shared_sum[0] = local_sum
 
     barrier()
 
@@ -69,10 +74,10 @@ def add_10_2d[
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
-    _ = size
     var row = thread_idx.y
     var col = thread_idx.x
-    output[row, col] = a[row, col] + 10.0
+    if row < size and col < size:
+        output[row, col] = a[row, col] + 10.0
 
 
 # ANCHOR_END: add_10_2d_no_guard
