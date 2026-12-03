@@ -37,14 +37,14 @@ def axis_sum[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
     var global_i = block_dim.x * block_idx.x + thread_idx.x
     var local_i = thread_idx.x
     var batch = block_idx.y
-    var cache = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var cache = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 

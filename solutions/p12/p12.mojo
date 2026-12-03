@@ -36,12 +36,12 @@ def dot_product[
     Engine: TensorEngine,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)
-    var shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
     var global_i = block_dim.x * block_idx.x + thread_idx.x

@@ -362,12 +362,12 @@ def collaborative_filter[
         mut=True, dtype, VectorLayout, MutAnyOrigin, Engine=Engine
     ],
     a: TileTensor[
-        mut=False, dtype, VectorLayout, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, VectorLayout, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     var thread_id = thread_idx.x
     var shared_workspace = stack_allocation[
-        dtype=dtype, address_space=AddressSpace.SHARED
+        dtype=dtype, address_space=AddressSpace.shared
     ](row_major[SIZE - 1]())
 
     # Phase 1: Initialize shared workspace (all threads participate)

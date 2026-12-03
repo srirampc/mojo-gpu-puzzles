@@ -37,17 +37,15 @@ def softmax_gpu_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    input: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    input: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     comptime assert (
         dtype.is_floating_point()
     ), "dtype must be a floating-point type"
-    var shared_max = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_max = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[BLOCK_DIM_X]()
     )
-    var shared_sum = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_sum = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[BLOCK_DIM_X]()
     )
     var global_i = thread_idx.x
@@ -110,9 +108,7 @@ def softmax_cpu_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    input: TileTensor[
-        mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine
-    ],
+    input: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     comptime assert (
         dtype.is_floating_point()

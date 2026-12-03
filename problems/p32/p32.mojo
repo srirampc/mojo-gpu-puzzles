@@ -39,7 +39,7 @@ def no_conflict_kernel[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
@@ -51,7 +51,7 @@ def no_conflict_kernel[
     var size = Int(size_dev)
 
     # Shared memory buffer - each thread loads one element
-    var shared_buf = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_buf = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[TPB]()
     )
 
@@ -84,7 +84,7 @@ def two_way_conflict_kernel[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
@@ -97,7 +97,7 @@ def two_way_conflict_kernel[
     var size = Int(size_dev)
 
     # Sized to 2*TPB so stride-2 writes don't alias (threads i and i+TPB/2).
-    var shared_buf = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_buf = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[2 * TPB]()
     )
 

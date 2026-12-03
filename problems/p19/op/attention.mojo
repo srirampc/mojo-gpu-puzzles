@@ -52,8 +52,8 @@ def matmul_idiomatic_tiled[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    a: TileTensor[mut=False, dtype, ALayout, ImmutAnyOrigin, Engine=Engine],
-    b: TileTensor[mut=False, dtype, BLayout, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, ALayout, ImmAnyOrigin, Engine=Engine],
+    b: TileTensor[mut=False, dtype, BLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """Updated idiomatic tiled matrix multiplication from p16."""
     var local_row = thread_idx.y
@@ -68,10 +68,10 @@ def matmul_idiomatic_tiled[
     comptime shared_layout = row_major[
         MATMUL_BLOCK_DIM_XY, MATMUL_BLOCK_DIM_XY
     ]()
-    var a_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var a_shared = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
-    var b_shared = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var b_shared = stack_allocation[dtype=dtype, address_space=.shared](
         shared_layout
     )
     var acc: output.ElementType = 0
@@ -131,7 +131,7 @@ def transpose_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    inp: TileTensor[mut=False, dtype, InLayout, ImmutAnyOrigin, Engine=Engine],
+    inp: TileTensor[mut=False, dtype, InLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     # FILL ME IN (roughly 18 lines)
     ...
@@ -151,17 +151,17 @@ def softmax_gpu_kernel[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
     input: TileTensor[
-        mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine
+        mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine
     ],
 ) where (Engine.element_size == 1):
     comptime assert (
         dtype.is_floating_point()
     ), "dtype must be a floating-point type"
     comptime softmax_layout = row_major[SOFTMAX_BLOCK_DIM_X]()
-    var shared_max = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_max = stack_allocation[dtype=dtype, address_space=.shared](
         softmax_layout
     )
-    var shared_sum = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_sum = stack_allocation[dtype=dtype, address_space=.shared](
         softmax_layout
     )
     var global_i = thread_idx.x
@@ -224,9 +224,9 @@ def attention_cpu_kernel[
     dtype: DType = .float32,
 ](
     output: TileTensor[mut=True, dtype, OutLayout, MutAnyOrigin, Engine=Engine],
-    q: TileTensor[mut=False, dtype, QLayout, ImmutAnyOrigin, Engine=Engine],
-    k: TileTensor[mut=False, dtype, KLayout, ImmutAnyOrigin, Engine=Engine],
-    v: TileTensor[mut=False, dtype, VLayout, ImmutAnyOrigin, Engine=Engine],
+    q: TileTensor[mut=False, dtype, QLayout, ImmAnyOrigin, Engine=Engine],
+    k: TileTensor[mut=False, dtype, KLayout, ImmAnyOrigin, Engine=Engine],
+    v: TileTensor[mut=False, dtype, VLayout, ImmAnyOrigin, Engine=Engine],
 ) where (Engine.element_size == 1):
     """CPU implementation of vector attention."""
     comptime assert output.flat_rank == 1

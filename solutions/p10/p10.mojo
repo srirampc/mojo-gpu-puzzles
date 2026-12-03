@@ -35,7 +35,7 @@ def shared_memory_race[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     """Fixed: sequential access with barriers eliminates race conditions."""
@@ -43,7 +43,7 @@ def shared_memory_race[
     var row = thread_idx.y
     var col = thread_idx.x
 
-    var shared_sum = stack_allocation[dtype=dtype, address_space=.SHARED](
+    var shared_sum = stack_allocation[dtype=dtype, address_space=.shared](
         row_major[1]()
     )
 
@@ -74,7 +74,7 @@ def add_10_2d[
     output: TileTensor[
         mut=True, dtype, LayoutType, MutAnyOrigin, Engine=Engine
     ],
-    a: TileTensor[mut=False, dtype, LayoutType, ImmutAnyOrigin, Engine=Engine],
+    a: TileTensor[mut=False, dtype, LayoutType, ImmAnyOrigin, Engine=Engine],
     size_dev: Int32,
 ) where (Engine.element_size == 1):
     var size = Int(size_dev)

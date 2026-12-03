@@ -50,7 +50,7 @@ def async_copy_overlap_convolution[
     input: TileTensor[
         mut=False, dtype, AsyncLayoutType, MutAnyOrigin, Engine=Engine
     ],
-    kernel: TileTensor[dtype, type_of(kernel_layout), ImmutAnyOrigin],
+    kernel: TileTensor[dtype, type_of(kernel_layout), ImmAnyOrigin],
 ) where (Engine.element_size == 1):
     """Demonstrates async copy operations building on p14 patterns.
 
@@ -59,10 +59,10 @@ def async_copy_overlap_convolution[
     """
 
     # Shared memory buffers (like p14, but without .fill(0) to avoid race)
-    var input_shared = stack_allocation[dtype, .SHARED](
+    var input_shared = stack_allocation[dtype, .shared](
         row_major[CONV_TILE_SIZE]()
     )
-    var kernel_shared = stack_allocation[dtype, .SHARED](
+    var kernel_shared = stack_allocation[dtype, .shared](
         row_major[KERNEL_SIZE]()
     )
 
